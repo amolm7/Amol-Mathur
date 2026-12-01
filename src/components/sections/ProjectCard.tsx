@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, ChevronRight } from "lucide-react";
 import clsx from "clsx";
 import type { Project } from "@/data/types";
 import { Badge } from "@/components/ui/Badge";
@@ -17,73 +17,136 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
   return (
     <article
       className={clsx(
-        "group relative flex flex-col overflow-hidden rounded-2xl border border-foreground/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/5 dark:hover:shadow-black/40",
-        theme.hoverBorder,
-        index % 2 === 0 ? "hover:rotate-[0.5deg]" : "hover:-rotate-[0.5deg]"
+        "group relative overflow-hidden rounded-xl border border-border bg-surface transition-colors duration-300",
+        theme.hoverBorder
       )}
     >
-      <div className={clsx("relative flex h-40 items-center justify-center overflow-hidden bg-gradient-to-br", theme.gradient)}>
-        {project.imageSrc ? (
-          <Image
-            src={project.imageSrc}
-            alt={`${project.name} screenshot`}
-            fill
-            unoptimized={project.imageSrc.endsWith(".gif")}
-            className="object-cover"
-          />
-        ) : (
-          <>
-            <span
-              aria-hidden="true"
-              className={clsx("absolute -top-3 -right-1 select-none text-7xl font-bold leading-none", theme.index)}
-            >
-              {String(index + 1).padStart(2, "0")}
-            </span>
-            <span className="text-4xl transition-transform duration-300 group-hover:scale-110" role="img" aria-label="">
-              {project.emoji}
-            </span>
-          </>
+      <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-border bg-surface-2 px-4 py-2 font-mono text-xs text-muted">
+        <span>
+          <span aria-hidden="true">{String(index + 1).padStart(2, "0")} · </span>
+          ~/projects/<span className={theme.text}>{project.slug}</span>
+        </span>
+        {(project.context || project.date) && (
+          <span>{[project.context, project.date].filter(Boolean).join(" · ")}</span>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-4 p-6">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="text-lg font-semibold tracking-tight">{project.name}</h3>
-          <div className="flex shrink-0 gap-2">
-            {project.githubUrl && (
-              <a
-                href={project.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${project.name} on GitHub`}
-                className="text-foreground/50 transition-colors hover:text-accent-500"
-              >
-                <GithubIcon size={18} />
-              </a>
-            )}
-            {project.demoUrl && (
-              <a
-                href={project.demoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${project.name} live demo`}
-                className="text-foreground/50 transition-colors hover:text-accent-500"
-              >
-                <ArrowUpRight size={18} />
-              </a>
-            )}
+      {project.imageSrc && (
+        <div className="relative h-56 border-b border-border">
+          <Image src={project.imageSrc} alt={`${project.name} screenshot`} fill className="object-cover" />
+        </div>
+      )}
+
+      <div className="grid gap-8 p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_240px]">
+        <div className="flex flex-col gap-4">
+          <div>
+            <h3 className={clsx("font-mono text-2xl font-bold tracking-tight", theme.text)}>{project.name}</h3>
+            <p className="mt-2 leading-relaxed text-foreground">{project.summary}</p>
           </div>
+
+          <div>
+            <p className="font-mono text-sm text-prompt">
+              <span className="text-muted">$ </span>git blame --me
+            </p>
+            <p className="mt-1 text-sm font-medium text-foreground">{project.role}</p>
+            <ul className="mt-3 space-y-2 text-sm leading-relaxed text-muted">
+              {project.contributions.map((item) => (
+                <li key={item} className="flex gap-2">
+                  <span aria-hidden="true" className="font-mono text-prompt">
+                    +
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {project.teamNote && (
+            <p className="border-l-2 border-border pl-3 text-sm leading-relaxed text-muted">
+              <span className="font-mono text-xs text-warn">team: </span>
+              {project.teamNote}
+            </p>
+          )}
+
+          {project.caseStudy && (
+            <details className="group/case rounded-lg border border-border bg-surface-2">
+              <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 font-mono text-sm text-foreground [&::-webkit-details-marker]:hidden">
+                <ChevronRight
+                  size={16}
+                  aria-hidden="true"
+                  className="text-prompt transition-transform group-open/case:rotate-90"
+                />
+                cat case-study.md
+              </summary>
+              <div className="space-y-4 border-t border-border px-4 py-4 text-sm leading-relaxed">
+                <div>
+                  <h4 className="font-mono text-xs uppercase tracking-wider text-warn">Problem</h4>
+                  <p className="mt-1 text-muted">{project.caseStudy.problem}</p>
+                </div>
+                <div>
+                  <h4 className="font-mono text-xs uppercase tracking-wider text-warn">Decisions</h4>
+                  <ul className="mt-1 space-y-1.5 text-muted">
+                    {project.caseStudy.decisions.map((d) => (
+                      <li key={d} className="flex gap-2">
+                        <span aria-hidden="true" className="font-mono text-path">
+                          →
+                        </span>
+                        <span>{d}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <h4 className="font-mono text-xs uppercase tracking-wider text-warn">Outcome</h4>
+                  <p className="mt-1 text-muted">{project.caseStudy.outcome}</p>
+                </div>
+              </div>
+            </details>
+          )}
         </div>
 
-        <p className="text-sm leading-relaxed text-foreground/70">{project.description}</p>
-
-        {project.highlight && <p className={clsx("text-xs font-medium", theme.highlight)}>{project.highlight}</p>}
-
-        <div className="mt-auto flex flex-wrap gap-2 pt-2">
-          {project.tech.map((tag) => (
-            <Badge key={tag} label={tag} />
-          ))}
-        </div>
+        <aside className="flex flex-col gap-5 md:border-l md:border-border md:pl-8">
+          {project.highlight && (
+            <p className="font-mono text-sm text-warn">
+              <span className="text-muted">{"// "}</span>
+              {project.highlight}
+            </p>
+          )}
+          <div>
+            <h4 className="mb-2 font-mono text-xs text-muted">stack</h4>
+            <div className="flex flex-wrap gap-2">
+              {project.tech.map((tag) => (
+                <Badge key={tag} label={tag} />
+              ))}
+            </div>
+          </div>
+          {(project.repoUrl || project.demoUrl) && (
+            <div className="flex flex-col gap-2 font-mono text-sm">
+              {project.repoUrl && (
+                <a
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-prompt hover:underline"
+                >
+                  <GithubIcon size={16} aria-hidden="true" />
+                  View repository
+                </a>
+              )}
+              {project.demoUrl && (
+                <a
+                  href={project.demoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-prompt hover:underline"
+                >
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                  Live demo
+                </a>
+              )}
+            </div>
+          )}
+        </aside>
       </div>
     </article>
   );

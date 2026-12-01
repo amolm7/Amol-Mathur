@@ -1,26 +1,52 @@
 import clsx from "clsx";
 import type { ExperienceEntry } from "@/data/types";
 
+/** One entry styled like `git log --graph` output. */
 export function ExperienceCard({ entry, isLast = false }: { entry: ExperienceEntry; isLast?: boolean }) {
+  const isCurrent = entry.endDate.toLowerCase() === "present";
+  const meta = [entry.kind, entry.location].filter(Boolean).join(" · ");
+
   return (
-    <div className={clsx("relative pl-8", isLast ? "pb-0" : "pb-16")}>
-      <span className="absolute left-0 top-1.5 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-accent-500" />
-      {!isLast && <div className="absolute left-0 top-4 bottom-0 w-px bg-foreground/10" />}
+    <div className={clsx("relative pl-8 font-mono", isLast ? "pb-0" : "pb-12")}>
+      <span
+        aria-hidden="true"
+        className="absolute left-0 top-1.5 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-warn bg-background"
+      />
+      {!isLast && <div aria-hidden="true" className="absolute left-0 top-5 bottom-0 w-px bg-border" />}
 
-      <p className="text-xs font-medium uppercase tracking-wide text-foreground/50">
-        {entry.startDate} — {entry.endDate}
+      <p className="text-sm">
+        <span className="text-warn">
+          {entry.startDate} → {entry.endDate}
+        </span>
+        {isCurrent && (
+          <span className="ml-2 text-path">
+            (<span className="text-prompt">HEAD</span> → main)
+          </span>
+        )}
       </p>
-      <h3 className="mt-1 text-lg font-semibold tracking-tight">{entry.role}</h3>
-      <p className="text-sm font-medium text-accent-600 dark:text-accent-400">{entry.org}</p>
+      <h3 className="mt-1 font-sans text-lg font-semibold tracking-tight text-foreground">{entry.role}</h3>
+      <p className="text-sm text-keyword">
+        @ {entry.org}
+        {meta && <span className="text-muted"> · {meta}</span>}
+      </p>
 
-      <ul className="mt-3 space-y-2 text-sm leading-relaxed text-foreground/70">
+      <ul className="mt-3 space-y-2 font-sans text-sm leading-relaxed text-muted">
         {entry.bullets.map((bullet) => (
           <li key={bullet} className="flex gap-2">
-            <span className="text-accent-500">·</span>
+            <span aria-hidden="true" className="font-mono text-prompt">
+              +
+            </span>
             <span>{bullet}</span>
           </li>
         ))}
       </ul>
+
+      {entry.takeaway && (
+        <p className="mt-4 text-sm leading-relaxed text-foreground">
+          <span className="text-muted">{"// takeaway: "}</span>
+          <span className="font-sans">{entry.takeaway}</span>
+        </p>
+      )}
     </div>
   );
 }

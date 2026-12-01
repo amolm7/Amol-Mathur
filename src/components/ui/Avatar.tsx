@@ -31,7 +31,7 @@ export function Avatar({ src, name, size = 128 }: AvatarProps) {
 
   return (
     <div
-      className="flex items-center justify-center rounded-full bg-gradient-to-br from-accent-400 to-accent-600 font-semibold text-white"
+      className="flex items-center justify-center rounded-full bg-gradient-to-br from-prompt to-path font-semibold text-white"
       style={{ width: size, height: size, fontSize: size / 3 }}
     >
       {getInitials(name)}
