@@ -1,20 +1,27 @@
 import { ReactNode } from "react";
 import clsx from "clsx";
+import { Prompt } from "@/components/ui/Prompt";
 
 interface SectionProps {
   id: string;
+  /** Shell command used as the section heading, e.g. "ls ~/projects". */
+  command?: string;
+  /** Plain-English label shown as a comment after the command. */
   title?: string;
   className?: string;
   children: ReactNode;
 }
 
-export function Section({ id, title, className, children }: SectionProps) {
+export function Section({ id, command, title, className, children }: SectionProps) {
   return (
-    <section id={id} className={clsx("mx-auto max-w-5xl px-6 py-20 sm:py-28", className)}>
-      {title && (
-        <h2 className="mb-10 text-2xl font-semibold tracking-tight sm:text-3xl">
-          {title}
-          <span className="mt-2 block h-1 w-10 rounded-full bg-accent-500" />
+    <section id={id} className={clsx("mx-auto max-w-5xl scroll-mt-16 px-6 py-16 sm:py-24", className)}>
+      {command && (
+        <h2 className="mb-8 flex flex-wrap items-baseline gap-x-3 gap-y-1 font-normal">
+          {title && <span className="sr-only">{title}</span>}
+          <span aria-hidden="true" className="contents">
+            <Prompt as="span" command={command} className="text-base sm:text-lg" />
+            {title && <span className="font-mono text-sm text-muted"># {title}</span>}
+          </span>
         </h2>
       )}
       {children}

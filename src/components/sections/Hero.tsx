@@ -1,47 +1,61 @@
-import { Mail, FileText } from "lucide-react";
-import { GithubIcon, LinkedinIcon } from "@/components/icons";
 import { profile } from "@/data/profile";
+import { moreProjects, projects } from "@/data/projects";
 import { Avatar } from "@/components/ui/Avatar";
-import { IconLink } from "@/components/ui/IconLink";
 import { FadeIn } from "@/components/ui/FadeIn";
-import { RotatingTagline } from "@/components/ui/RotatingTagline";
+import { Prompt } from "@/components/ui/Prompt";
+import { TerminalWindow } from "@/components/ui/TerminalWindow";
+import { TypingTagline } from "@/components/ui/TypingTagline";
+
+const links = [
+  { href: profile.githubUrl, label: "github", external: true },
+  { href: profile.linkedinUrl, label: "linkedin", external: true },
+  { href: `mailto:${profile.email}`, label: "email", external: false },
+  { href: profile.resumeUrl, label: "resume.pdf", external: true },
+];
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -right-16 h-72 w-72 rounded-full bg-accent-400/30 blur-3xl dark:bg-accent-500/20"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-32 -left-16 h-72 w-72 rounded-full bg-accent-300/20 blur-3xl dark:bg-accent-600/10"
-      />
-
-      <div className="relative mx-auto flex max-w-5xl flex-col-reverse items-center gap-10 px-6 py-20 sm:py-28 md:flex-row md:justify-between">
-        <FadeIn className="max-w-xl text-center md:text-left">
-          <p className="mb-3 text-sm font-medium text-accent-600 dark:text-accent-400">
-            Hey, I&apos;m Amol 👋
-          </p>
-          <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">{profile.name}</h1>
-          <RotatingTagline lines={profile.taglines} className="mt-4 text-lg text-foreground/70" />
-          <p className="text-sm text-foreground/50">
-            {profile.school} · {profile.gradDate}
+    <section className="mx-auto grid max-w-5xl gap-6 px-6 pt-12 pb-8 sm:pt-20 md:grid-cols-[minmax(0,1fr)_220px] md:items-start">
+      <FadeIn>
+        <TerminalWindow title="amol@portfolio: ~ — zsh" bodyClassName="flex flex-col gap-2 font-mono">
+          <Prompt command="whoami" />
+          <h1 className="mt-1 text-4xl font-bold tracking-tight text-foreground sm:text-6xl">{profile.name}</h1>
+          <p className="text-sm text-muted sm:text-base">
+            {profile.degree} · {profile.school} · {profile.gradDate}
           </p>
 
-          <div className="mt-8 flex justify-center gap-3 md:justify-start">
-            <IconLink href={profile.githubUrl} label="GitHub" icon={GithubIcon} />
-            <IconLink href={profile.linkedinUrl} label="LinkedIn" icon={LinkedinIcon} />
-            <IconLink href={`mailto:${profile.email}`} label="Email" icon={Mail} external={false} />
-            <IconLink href={profile.resumeUrl} label="Resume" icon={FileText} />
-          </div>
-        </FadeIn>
-        <FadeIn delayMs={150}>
-          <div className="transition-transform duration-300 ease-out hover:-rotate-6 hover:scale-105">
-            <Avatar src={profile.avatarSrc} name={profile.name} size={160} />
-          </div>
-        </FadeIn>
-      </div>
+          <Prompt command="cat tagline.txt" className="mt-5" />
+          <TypingTagline lines={profile.taglines} className="text-base text-foreground sm:text-xl" />
+
+          <Prompt command={`ls ~/projects | wc -l`} className="mt-3" />
+          <p className="text-sm text-warn sm:text-base">{projects.length + moreProjects.length}</p>
+
+          <Prompt command="open --links" className="mt-3" />
+          <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm sm:text-base">
+            {links.map((link) => (
+              <li key={link.label}>
+                <a
+                  href={link.href}
+                  target={link.external ? "_blank" : undefined}
+                  rel={link.external ? "noopener noreferrer" : undefined}
+                  className="text-prompt underline-offset-4 transition-colors hover:text-foreground hover:underline"
+                >
+                  [{link.label}]
+                </a>
+              </li>
+            ))}
+          </ul>
+        </TerminalWindow>
+      </FadeIn>
+
+      <FadeIn delayMs={150} className="hidden md:block">
+        <TerminalWindow title="headshot.png" bodyClassName="flex flex-col items-center gap-4 p-5">
+          <Avatar src={profile.avatarSrc} name={profile.name} size={160} />
+          <p className="font-mono text-xs text-muted">
+            <span className="text-prompt">●</span> {profile.location}
+          </p>
+        </TerminalWindow>
+      </FadeIn>
     </section>
   );
 }

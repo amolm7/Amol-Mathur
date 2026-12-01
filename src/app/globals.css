@@ -4,27 +4,53 @@
    Tailwind v4's default prefers-color-scheme-only dark variant. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Terminal palette. Light mode is a "paper terminal"; dark is the default. */
 :root {
-  --background: #faf9f7;
-  --foreground: #1c1917;
+  --background: #f6f8fa;
+  --foreground: #1f2328;
+  --surface: #ffffff;
+  --surface-2: #eef1f4;
+  --border: #d0d7de;
+  --muted: #57606a;
+  --prompt: #1a7f37;
+  --path: #0550ae;
+  --string: #0a3069;
+  --warn: #9a6700;
+  --keyword: #8250df;
+  --danger: #cf222e;
 }
 
 .dark {
-  --background: #0c0a09;
-  --foreground: #f5f5f4;
+  --background: #0a0d10;
+  --foreground: #e6edf3;
+  --surface: #0e1217;
+  --surface-2: #151b22;
+  --border: #242c36;
+  --muted: #8b949e;
+  --prompt: #7ee787;
+  --path: #79c0ff;
+  --string: #a5d6ff;
+  --warn: #e3b341;
+  --keyword: #d2a8ff;
+  --danger: #ff7b72;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-prompt: var(--prompt);
+  --color-path: var(--path);
+  --color-string: var(--string);
+  --color-warn: var(--warn);
+  --color-keyword: var(--keyword);
+  --color-danger: var(--danger);
 
-  --color-accent-300: #fcd34d;
-  --color-accent-400: #fbbf24;
-  --color-accent-500: #f59e0b;
-  --color-accent-600: #d97706;
-  --color-accent-700: #b45309;
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-jetbrains-mono);
 }
 
 body {
@@ -33,22 +59,45 @@ body {
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
 
+/* Faint scanlines + grid behind everything, dark mode only. */
+.dark body {
+  background-image:
+    radial-gradient(ellipse at 50% -20%, rgba(126, 231, 135, 0.07), transparent 60%),
+    linear-gradient(rgba(126, 231, 135, 0.025) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 4px;
+  background-attachment: fixed;
+}
+
 ::selection {
-  background: var(--color-accent-400);
-  color: #1c1917;
+  background: var(--prompt);
+  color: var(--background);
 }
 
-@keyframes tagline-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
+@keyframes caret-blink {
+  0%,
+  49% {
     opacity: 1;
-    transform: translateY(0);
+  }
+  50%,
+  100% {
+    opacity: 0;
   }
 }
 
-.tagline-enter {
-  animation: tagline-in 400ms ease-out;
+.caret {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: -0.18em;
+  background: var(--prompt);
+  animation: caret-blink 1s step-end infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret {
+    animation: none;
+  }
 }
