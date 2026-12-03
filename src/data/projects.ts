@@ -6,6 +6,65 @@ import type { MinorProject, Project } from "./types";
  */
 export const projects: Project[] = [
   {
+    slug: "meddata-escrow",
+    name: "MedData Escrow",
+    subtitle: "AI-powered procurement and payment workflows for medical research data",
+    date: "November 2026",
+    context: "PayPal AI Hackathon · team project",
+    summary:
+      "A marketplace where researchers describe their data needs, an agent evaluates matching datasets, and payment workflows coordinate authorization, delivery, and settlement. The prototype combines policy-controlled agents, usage-based billing, and privacy-aware data queries.",
+    role: "I worked across the stack: payments and billing, the privacy-aware query engine, the agent and its evaluations, and the app and deployment.",
+    contributions: [
+      "Built a payment state machine on PayPal’s sandbox APIs covering authorization, capture, disputes, and an audit history of every transition.",
+      "Added per-query billing with per-order spending caps, plus signed agent spending mandates that are enforced in code before every purchase.",
+      "Compiled typed query plans into aggregate-only SQL, with privacy checks and small-cell suppression so results don’t expose small groups.",
+      "Built agent tracing and replay for investigating decisions and failures, and an optional Claude integration through Amazon Bedrock with deterministic fallbacks.",
+      "Wrote offline retrieval and hostile-model evaluations, then fixed the failures they surfaced.",
+      "Exposed the marketplace through an MCP server and deployed the app on Render.",
+    ],
+    teamNote:
+      "Built with Arham Doshi for the PayPal AI Hackathon. The repository is hosted on his GitHub account.",
+    tech: ["Next.js", "TypeScript", "Node.js", "SQLite", "PostgreSQL", "PayPal APIs", "MCP", "Amazon Bedrock"],
+    evals: {
+      note: "offline evaluations · synthetic data",
+      items: [
+        "Retrieval MRR 0.846 on a held-out set, vs 0.664 for a word-overlap baseline",
+        "Blocked 26/26 hostile-model test cases, after fixing the failures they found",
+      ],
+    },
+    repoUrl: "https://github.com/hammy229/meddata-escrow",
+    demoUrl: "https://meddata-escrow.onrender.com/demo",
+    demoNote: "Free hosting; the first load can take up to a minute.",
+    theme: "rose",
+    caseStudy: {
+      problem:
+        "Buying research data means paying for a dataset before you know it fits, and letting an AI agent shop on your behalf means trusting it with money. The goal was a flow where payment waits until the data passes a check, and agents can’t act outside limits the buyer sets.",
+      architecture: [
+        "One Next.js app: researcher and vendor workspaces plus TypeScript API routes, with SQLite locally and PostgreSQL when hosted.",
+        "Purchase flow: plain-English request → dataset match → sample check → PayPal authorization (funds held) → delivery link → capture → seller payout. A failed check voids the authorization, so the buyer isn’t charged.",
+        "Query flow: plain-English question → typed query plan → aggregate-only SQL → privacy checks → metered, capped result.",
+        "The agent works through a fixed set of tools; every run is recorded so it can be replayed.",
+      ],
+      decisions: [
+        "Authorize first and capture later, so money only moves after the data passes its check.",
+        "Spending limits live in signed mandates checked in code, so an agent can’t exceed them even if the model misbehaves.",
+        "The model proposes a typed plan rather than SQL; the SQL is compiled from that plan.",
+        "Every model step has a deterministic fallback, so the whole flow runs without model access.",
+      ],
+      outcome:
+        "A working prototype with a live demo. The offline evaluations caught real bugs, including one model reply that ran 300 tool calls and a way to infer a hidden group’s size from published totals. Both are fixed.",
+      limitations: [
+        "Synthetic Synthea data only. No real patient data.",
+        "PayPal runs in sandbox, and the hosted demo uses mock payments.",
+        "Delivery links are mocked.",
+        "Per-query fees are recorded in the app’s own ledger; charging them through PayPal isn’t wired up yet.",
+        "Mandates are signed with a demo secret, not production key management.",
+        "Claude on Bedrock hasn’t been evaluated. The numbers above come from offline runs on synthetic data.",
+        "Not HIPAA- or PCI-certified.",
+      ],
+    },
+  },
+  {
     slug: "orbit",
     name: "Orbit",
     context: "HackTX · team project",

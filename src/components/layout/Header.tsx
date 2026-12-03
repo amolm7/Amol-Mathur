@@ -19,7 +19,7 @@ export function Header() {
           <span className="text-foreground">portfolio</span>
           <span className="text-muted">:~$</span>
         </a>
-        <nav className="hidden items-center gap-6 font-mono text-sm text-muted md:flex">
+        <nav className="hidden items-center gap-6 font-mono text-sm text-muted lg:flex">
           {navLinks.map((link) => (
             <a key={link.href} href={link.href} className="transition-colors hover:text-prompt">
               <span className="text-path">./</span>

@@ -41,7 +41,8 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
         <div className="flex flex-col gap-4">
           <div>
             <h3 className={clsx("font-mono text-2xl font-bold tracking-tight", theme.text)}>{project.name}</h3>
-            <p className="mt-2 leading-relaxed text-foreground">{project.summary}</p>
+            {project.subtitle && <p className="mt-1 font-mono text-sm text-muted">{project.subtitle}</p>}
+            <p className="mt-3 leading-relaxed text-foreground">{project.summary}</p>
           </div>
 
           <div>
@@ -83,6 +84,21 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
                   <h4 className="font-mono text-xs uppercase tracking-wider text-warn">Problem</h4>
                   <p className="mt-1 text-muted">{project.caseStudy.problem}</p>
                 </div>
+                {project.caseStudy.architecture && (
+                  <div>
+                    <h4 className="font-mono text-xs uppercase tracking-wider text-warn">Architecture</h4>
+                    <ol className="mt-1 space-y-1.5 text-muted">
+                      {project.caseStudy.architecture.map((line, i) => (
+                        <li key={line} className="flex gap-2">
+                          <span aria-hidden="true" className="font-mono text-path">
+                            {i + 1}.
+                          </span>
+                          <span>{line}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                )}
                 <div>
                   <h4 className="font-mono text-xs uppercase tracking-wider text-warn">Decisions</h4>
                   <ul className="mt-1 space-y-1.5 text-muted">
@@ -100,6 +116,21 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
                   <h4 className="font-mono text-xs uppercase tracking-wider text-warn">Outcome</h4>
                   <p className="mt-1 text-muted">{project.caseStudy.outcome}</p>
                 </div>
+                {project.caseStudy.limitations && (
+                  <div className="rounded-md border border-border bg-surface p-3">
+                    <h4 className="font-mono text-xs uppercase tracking-wider text-danger">Prototype limits</h4>
+                    <ul className="mt-1 space-y-1.5 text-muted">
+                      {project.caseStudy.limitations.map((line) => (
+                        <li key={line} className="flex gap-2">
+                          <span aria-hidden="true" className="font-mono text-danger">
+                            !
+                          </span>
+                          <span>{line}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
             </details>
           )}
@@ -111,6 +142,17 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
               <span className="text-muted">{"// "}</span>
               {project.highlight}
             </p>
+          )}
+          {project.evals && (
+            <div>
+              <h4 className="font-mono text-xs text-muted">results</h4>
+              <p className="mb-2 font-mono text-[11px] text-warn">({project.evals.note})</p>
+              <ul className="space-y-2 text-sm leading-snug text-foreground">
+                {project.evals.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
           )}
           <div>
             <h4 className="mb-2 font-mono text-xs text-muted">stack</h4>
@@ -143,6 +185,9 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
                   <ArrowUpRight size={16} aria-hidden="true" />
                   Live demo
                 </a>
+              )}
+              {project.demoUrl && project.demoNote && (
+                <p className="font-sans text-xs leading-snug text-muted">{project.demoNote}</p>
               )}
             </div>
           )}
