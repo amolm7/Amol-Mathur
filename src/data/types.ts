@@ -24,14 +24,26 @@ export type ProjectTheme = "violet" | "sky" | "cyan" | "rose";
 
 export interface CaseStudy {
   problem: string;
+  /** Short architecture overview, one step or layer per line. */
+  architecture?: string[];
   /** Key technical decisions and why they were made. */
   decisions: string[];
   outcome: string;
+  /** What the prototype does not do yet — kept separate from what is implemented. */
+  limitations?: string[];
+}
+
+export interface EvalResults {
+  /** Qualifier shown with the numbers, e.g. "offline · synthetic data". */
+  note: string;
+  items: string[];
 }
 
 export interface Project {
   slug: string;
   name: string;
+  /** Short subtitle shown under the name. */
+  subtitle?: string;
   date?: string;
   /** Where/how it was built, e.g. "HackTX · team project". Leave undefined if not confirmed. */
   context?: string;
@@ -44,9 +56,12 @@ export interface Project {
   teamNote?: string;
   tech: string[];
   highlight?: string;
+  evals?: EvalResults;
   /** Only confirmed links. */
   repoUrl?: string;
   demoUrl?: string;
+  /** Caveat shown under the demo link, e.g. slow cold starts. */
+  demoNote?: string;
   imageSrc?: string;
   theme: ProjectTheme;
   caseStudy?: CaseStudy;
